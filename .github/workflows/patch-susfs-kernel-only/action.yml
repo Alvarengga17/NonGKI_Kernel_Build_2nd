@@ -476,10 +476,97 @@ runs:
           +/yi0xeXnbPuZecUh+w/YuFj+wJ2DvkqUbxPKF3Cl+4rsiCC7813eN3HUw3fNhKdjyfFWZUvnKtc
           Lt6Ldrf4tZId2D8TFFKHXt58+HQheu0Bgt9eMYDj4+793crfJyAsUl8TAAA=
           B64_D
+          base64 -d <<'B64_E' | gzip -dc > "$ACTION_DIR/susfs-v240d-to-v240e.patch"
+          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
+          B64_E
           echo "b6e22a0dd9130e17a5eb1f33057af0097d8370c2afee391c0a93287ec4119d13  $ACTION_DIR/susfs-v230-to-v240.patch" | sha256sum -c -
           echo "d2287a0cf7082d1f156677e5d4e3e3fc1365cb9b0cba07fdb2075edd1c35f2ca  $ACTION_DIR/susfs-v230prio-to-v240.patch" | sha256sum -c -
           echo "6e284dd46d772d4cd839c49f05ad069eceb7ca2d480f8537decc53b104b63c27  $ACTION_DIR/susfs-v240-to-v240c.patch" | sha256sum -c -
           echo "36c21ce0df687284cbd5c5627cf66476dcef992ca6d7f4450e3b108a4127c09f  $ACTION_DIR/susfs-v240c-to-v240d.patch" | sha256sum -c -
+          echo "83c62f42f61c2687edf3bf0dd7562b47728da925206eccb3379f2f70cfad422d  $ACTION_DIR/susfs-v240d-to-v240e.patch" | sha256sum -c -
           echo "::endgroup::"
           cd "$GITHUB_WORKSPACE/device_kernel"
           DEFCONFIG="arch/${KERNEL_ARCH}/configs/${DEFCONFIG_NAME}"
@@ -535,7 +622,7 @@ runs:
           # (20 Nov 2026 update) sus_path flag set AND tested on i_state (previously tested on i_mapping->flags => hid nothing).
           # Markers = susfs_set_sus_path_uid_filter in susfs.h + test_bit(AS_FLAGS_SUS_PATH, &inode->i_state) in susfs.c.
           # Kept from the previous setup (NOT in upstream): the msleep(1500) in the priority worker and the empty *_RL log macros.
-          if grep -q "susfs_set_sus_path_uid_filter" include/linux/susfs.h && grep -qF "test_bit(AS_FLAGS_SUS_PATH, &inode->i_state)" fs/susfs.c; then
+          if grep -q "susfs_set_sus_path_uid_filter" include/linux/susfs.h && { grep -qF "test_bit(AS_FLAGS_SUS_PATH, &inode->i_state)" fs/susfs.c || grep -qF "test_bit(AS_FLAGS_SUS_MAP, &inode->i_mapping->flags)" include/linux/susfs_def.h; }; then
             echo "[+] Kernel already has the newest SUSFS v2.4.0 sync, skipped."
           else
             SYNC_PATCH="$ACTION_DIR/susfs-v240-to-v240c.patch"
@@ -569,6 +656,24 @@ runs:
             echo "763a502a37c3ffa3807ba2cab46af31807b8bd87cccb86d12e552d0532a96573  include/linux/susfs.h" | sha256sum -c -
             echo "a5b96f5a2acf51d2260cbb3a8077178c36ee45001f4da5bdb77e018794cf3f41  include/linux/susfs_def.h" | sha256sum -c -
           fi
+
+          # Sync with JackA1ltman's 29 Nov 2026 commits of susfs_patch_to_4.19.patch (2ed177c + 935a98c):
+          #  - inode flags (AS_FLAGS_*) are set and tested on inode->i_mapping->flags instead of inode->i_state.
+          #  - fixes in stat.c (sus_kstat), proc/fd.c (fdinfo), fdinfo.c, avc.c (leak), sdcard fsnotify handler.
+          #  - sus_path uid filter now returns false (was true) for uid >= 90000.
+          # Marker = SUS_MAP tested on i_mapping->flags in susfs_def.h. Must run after the 27 Nov sync (state v240d).
+          if grep -qF "test_bit(AS_FLAGS_SUS_MAP, &inode->i_mapping->flags)" include/linux/susfs_def.h; then
+            echo "[+] Kernel already has the 29 Nov 2026 SUSFS sync, skipped."
+          else
+            E_PATCH="$ACTION_DIR/susfs-v240d-to-v240e.patch"
+            if ! patch -p1 -F0 --dry-run < "$E_PATCH"; then
+              fail "29 Nov 2026 SUSFS sync patch does not apply cleanly (kernel is not in the expected v240d state). Nothing was modified by this step."
+            fi
+            patch -p1 -F0 --no-backup-if-mismatch < "$E_PATCH"
+            echo "[+] Synced with the 29 Nov 2026 susfs_patch_to_4.19.patch (i_mapping->flags)."
+            echo "d0bb67a8f26853579a1accf404ccf00d87bf687c1a9b3050ee247db1701e22aa  fs/susfs.c" | sha256sum -c -
+            echo "e7a7ca570b3a1b18a08fe74467d03f11a7020807349777e89566dde365fd66bc  include/linux/susfs_def.h" | sha256sum -c -
+          fi
           echo "::endgroup::"
 
           echo "::group::[+] defconfig"
@@ -598,11 +703,16 @@ runs:
           chk include/linux/susfs.h                        "susfs_set_sus_path_uid_filter"
           chk include/linux/susfs_def.h                    "CMD_SUSFS_SET_SUS_PATH_UID_FILTER 0x55554"
           chk fs/susfs.c                                   "susfs_kernel_read"
-          chk fs/susfs.c                                   "test_bit(AS_FLAGS_SUS_PATH, &inode->i_state)"
           chk fs/susfs.c                                   "msleep(1500);"
           chk fs/susfs.c                                   "SUSFS_LOGE_RL(fmt, ...)"
           chk fs/susfs.c                                   "susfs_flag_sdcardfs_lower_inode"
           chk include/linux/susfs_def.h                    "AS_FLAGS_SUS_PATH_SDCARDFS 41"
+          chk include/linux/susfs_def.h                "test_bit(AS_FLAGS_SUS_MAP, &inode->i_mapping->flags)"
+          chk fs/susfs.c                               "test_bit(AS_FLAGS_SUS_PATH, &inode->i_mapping->flags)"
+          chk fs/susfs.c                               "set_bit(AS_FLAGS_SUS_PATH, &inode->i_mapping->flags)"
+          chk fs/namespace.c                           "if (susfs_is_current_proc_umounted()) {"
+          chk fs/stat.c                                "sus_result_mask"
+          chk security/selinux/avc.c                   "kfree(scontext);"
           if [ "$(grep -c -F "if (old_bitmap)" fs/susfs.c)" -lt 2 ]; then fail "kfree_rcu NULL checks missing in susfs.c"; fi
           awk '/kfree_rcu\(old_bitmap/ { if (prev !~ /if \(old_bitmap\)/) bad=1 } { prev=$0 } END { exit bad }' fs/susfs.c || fail "unguarded kfree_rcu(old_bitmap) found in susfs.c"
           chk fs/Makefile                                  "SUSFS_KERNEL_READ_NEW"
