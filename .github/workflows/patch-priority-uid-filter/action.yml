@@ -1,4 +1,4 @@
-name: 'Patch SUSFS v2.4.0 (newest sync, 30 Nov 2026) + PRIORITY_UID_FILTER (kernel side + BakaSU side).'
+name: 'Patch SUSFS v2.4.0 (newest sync, 4 Dec 2026) + PRIORITY_UID_FILTER (kernel side + BakaSU side).'
 # Drop-in replacement for .github/workflows/patch-priority-uid-filter/action.yml
 # Self-contained: this single file carries the v2.3.0 -> v2.4.0 kernel delta, the v2.4.0 -> newest-sync delta (susfs_patch_to_4.19.patch, latest update: sus_path test_bit back on i_state) and the BakaSU patcher (gzip+base64, sha256-verified).
 # Place it AFTER patch-susfs / patch-nomount / patch-baseband-guard (same position as before).
@@ -612,6 +612,29 @@ runs:
           IonT6ZMs2QtjniIPOh14z3DFYxR3XxbOQDrEEqiuNN2vTE3sK18fmw8Vyp1WWuKapg0/NIyPjFDE
           RE5hueubPm62JRusXbv5DzYeVEWKDAAA
           B64_F
+          base64 -d <<'B64_G' | gzip -dc > "$ACTION_DIR/susfs-v240f-to-v240g.patch"
+          H4sIAAAAAAAC/61Wa2/aSBT9bH7F3UqbALZDDBSCKFFo4zRoCakC6e5Kq1qDGWorjo38yKOr/Pe9
+          87Cxsdmkq0UID3Pnzn2fY13XgbTWUStKonV0ZNdUVYVlfuPsDPRBR+uBir99ODurQQ2iOEzsGB8W
+          P8Z+rfh5Qy3Hc6MY/q6BIo/wDcsPVhSqP0w0rKlK0mnDWz7czAPxEtSClyHzxvXRFe4HWa0yX+p2
+          4KMvtkNCaEbUtuMnDZiV7Q0N9JTFZxy3NeMYVOO4oxltGaNyn8T0yfIC+65+IK7f7mRWGuiB4pDI
+          sdZBaFFiO9YmiCJ36VErImtan9/OrcWfX0zrcjqZLzSI7zcW9ePwWSy3+dFA/Bbd0xUFb7iYW9Pr
+          z2b9nYgDDn+NDvMncSPBjUcSAaaArmBJ0R0KxAspWT3/5b/T2E1KmoacjSET0DCEEejmZPZ1POU7
+          34M4gMRnsbLqKO4a6pnr+mnO9Gi04zKe/r98ZldVO80kO16zrV23X7A6L7yaPn0UzqPK3Q/i4ZF6
+          5P6gwbr+793c0ODzxRfrN/NmZk7RMm8Yo8smwjD6ciR2LAuj6tZoMWPFJhbtw1o3tJNSvxzk7ig1
+          CNPOUj2xbqYV2ZZ5RiOYYerLZKOzRUs836DsTTgPu93TjA7G3TnWjK4I/BUoaKY5n91Op3xa901L
+          VfByUPYMRkjjJPQBHaBZj77Wn7xLCoq8VunWmngRBxaBciR2bTg3LyYz07q6XZh/1CuBgDysLNZR
+          j3QlewZnqKh9OZ5fLsYfpyaPcfz13BpPp9e/m+dpqMYJ6+qfVeo1hnk8zipAHqww8egeJBaYyyva
+          ReQ7wYp2+6yyvKIMI4PQ/Z4PK8XaNCrX91yfcjiVyCsMWqy4db4duSuJt2Jl9CC2PRJFjSzM/3AL
+          W8lbeBOwDSflDwf7jGnANwgDr9OuCyWj08h22K0NcYMG7Q5Pn64wRd6WeEKYxFNDLvg2kpqpPE7l
+          /OI9hwpmxNkBO8tPq2gMPnxA9UzbgdNT6A+L4n5R/J6Fuf1r9MT/5giOn07e06VNesudIx0xcbK5
+          Hd7YvOy9PiM6lT17b+a7qjZn2dsDq2L0JXyOF9dXk088XWxMfxEyMccpjs+ur8yrMvvoOKA6+ndH
+          mZGKRhGAgwAhn/bbmblipl4laPSjwQdrlxSFHwxw5OrgQGT7BOGyj9nud7W2IfmCv8tsde1MV3rP
+          znAjSqsF5wHajoFsNt4zEP8ZkBRKMwoYJ9yT2HZwza894qR/tw4pFcDIc1Liqowl1Z8rpbpTSrVU
+          SrXEyC81FY3tJEzma7iVxKkk3pWkiZJ5yklK+RhVwRhvpRLjVvTBQYF0WdEr2DbFWeRYSL+He7i2
+          ZGNLudUdrJX8T3l4MOCvH4Ps9UNOOKZfkpfaaoKNWjSM4D5BIl5SeHRjx/Xh5tMtsFcsHYGMgh26
+          CMXEA2T92A38I2i2avAQIIpKOtkEwbow+yxpHJyllxyUc2s7t27mva/l+ahMVqLLhrV/AJVqanGV
+          DAAA
+          B64_G
           echo "b6e22a0dd9130e17a5eb1f33057af0097d8370c2afee391c0a93287ec4119d13  $ACTION_DIR/susfs-v230-to-v240.patch" | sha256sum -c -
           echo "d2287a0cf7082d1f156677e5d4e3e3fc1365cb9b0cba07fdb2075edd1c35f2ca  $ACTION_DIR/susfs-v230prio-to-v240.patch" | sha256sum -c -
           echo "54f3d4f0ce4d06a6456ea6ab39e5e47d862355b1b2cf3d5ee0bb6c4bbab990cc  $ACTION_DIR/patch_bakasu.py" | sha256sum -c -
@@ -619,6 +642,7 @@ runs:
           echo "36c21ce0df687284cbd5c5627cf66476dcef992ca6d7f4450e3b108a4127c09f  $ACTION_DIR/susfs-v240c-to-v240d.patch" | sha256sum -c -
           echo "83c62f42f61c2687edf3bf0dd7562b47728da925206eccb3379f2f70cfad422d  $ACTION_DIR/susfs-v240d-to-v240e.patch" | sha256sum -c -
           echo "b7e36fd6e4bbd3bf67c8cd58ba40ff885da32ef206080942bdc972c60c0eb45a  $ACTION_DIR/susfs-v240e-to-v240f.patch" | sha256sum -c -
+          echo "97f6181a6272c0e13cddc71fec7527d33f389bd6d176ded720cfb5697e0c5258  $ACTION_DIR/susfs-v240f-to-v240g.patch" | sha256sum -c -
           echo "::endgroup::"
           cd "$GITHUB_WORKSPACE/device_kernel"
           DEFCONFIG="arch/${KERNEL_ARCH}/configs/${DEFCONFIG_NAME}"
@@ -743,6 +767,22 @@ runs:
             echo "9f1efaa42b1750a587320484fe954e53974cb844a147b3d87f72fd346f9bd1a2  fs/susfs.c" | sha256sum -c -
             echo "d9b8f4e9e270a3ab6e7996c2d4fe6ef5c2cea27ecdb8cc88cf4d8bd56670b1d5  include/linux/susfs_def.h" | sha256sum -c -
           fi
+
+          # Sync with JackA1ltman's 4 Dec 2026 commit of susfs_patch_to_4.19.patch (5e6dc11), fs/susfs.c only:
+          #  - SUS_TYPE_HLIST: store and compare type_value (colliding bucket no longer counts as a match).
+          #  - sus avd: allocate after the duplicate check, simpler hash, hashtable 18 -> 16 bits.
+          # Marker = new_entry->type_value in susfs.c. Must run after the 30 Nov sync (state v240f).
+          if grep -qF "new_entry->type_value = type_value;" fs/susfs.c; then
+            echo "[+] Kernel already has the 4 Dec 2026 SUSFS sync, skipped."
+          else
+            G_PATCH="$ACTION_DIR/susfs-v240f-to-v240g.patch"
+            if ! patch -p1 -F0 --dry-run < "$G_PATCH"; then
+              fail "4 Dec 2026 SUSFS sync patch does not apply cleanly (kernel is not in the expected v240f state). Nothing was modified by this step."
+            fi
+            patch -p1 -F0 --no-backup-if-mismatch < "$G_PATCH"
+            echo "[+] Synced with the 4 Dec 2026 susfs_patch_to_4.19.patch (sus type + avd hashtable fixes)."
+            echo "10dd313da2512e7cdc1ca4558f1e731aa7145fae036d657c04e0259db7910dc0  fs/susfs.c" | sha256sum -c -
+          fi
           echo "::endgroup::"
 
           echo "::group::[+] BakaSU side (Kconfig / supercall / throne tracker)"
@@ -790,6 +830,9 @@ runs:
           chk fs/namei.c                                   "new_file = alloc_empty_file(op->open_flag, current_cred());"
           chk fs/namei.c                                   "if (res != -ENOENT)"
           chk fs/notify/fdinfo.c                           "IS_ERR_OR_NULL(dpath)"
+          chk fs/susfs.c "new_entry->type_value = type_value;"
+          chk fs/susfs.c "if (tmp_entry->type_value == type_value) {"
+          chk fs/susfs.c "DEFINE_HASHTABLE(SUS_AVD_ALLOWED_HLIST, 16);"
           if [ "$(grep -c -F "if (old_bitmap)" fs/susfs.c)" -lt 2 ]; then fail "kfree_rcu NULL checks missing in susfs.c"; fi
           awk '/kfree_rcu\(old_bitmap/ { if (prev !~ /if \(old_bitmap\)/) bad=1 } { prev=$0 } END { exit bad }' fs/susfs.c || fail "unguarded kfree_rcu(old_bitmap) found in susfs.c"
           chk fs/Makefile                                  "SUSFS_KERNEL_READ_NEW"
