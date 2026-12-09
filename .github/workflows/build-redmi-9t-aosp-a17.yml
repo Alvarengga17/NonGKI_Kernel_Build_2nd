@@ -1,4 +1,4 @@
-name: Build Xiaomi Redmi 9T (AOSP Based A17) (Kernel 4.19)
+name: Build Redmi 9T (AOSP A17) (Kernel 4.19) - BakaSU + SUSFS
 
 on:
   workflow_call:
@@ -35,15 +35,14 @@ env:
   KERNELSU_AUTO_GET : "true" # if u want easy setting kernelsu, u can true.
   KERNELSU_AUTO_FORK : "bakasu" # xxksu, rsuntk, next, bakasu and sukisu
   # Sumber BakaSU (butuh build-ready/action.yml versi baru). Ganti dua baris ini saja:
-  #   Fork kamu, cabang cermin       : OWNER "Alvarengga17" , BRANCH "sync-up" atau "main"
-  #   Fork kamu, cabang dengan edit  : OWNER "Alvarengga17" , BRANCH "sync-up17" atau "main17"
-  #   BakaSU resmi                   : OWNER "Baka-SU" (atau kosong) , BRANCH "sync-up" atau "main"
+  #   BakaSU resmi                   : OWNER "Baka-SU" (atau kosong) , BRANCH "main" (atau kosong)
+  #   Fork kamu                      : OWNER "Alvarengga17" , BRANCH "main" (atau cabang milik fork)
   BAKASU_OWNER : "Baka-SU" # owner repo BakaSU. Kosong = Baka-SU (resmi).
-  BAKASU_BRANCH : "main" # cabang BakaSU. Kosong = sync-up.
+  BAKASU_BRANCH : "main" # cabang BakaSU. Kosong = main.
 
   SUSFS_ENABLE : true
   SUSFS_FIXED : false
-  SUSFS_PRIORITY_UID_FILTER : true # CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER (getpriority/ioprio uid hiding). Needs SUSFS_ENABLE=true and SUSFS v2.3.0.
+  SUSFS_PRIORITY_UID_FILTER : true # CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER (getpriority/ioprio uid hiding). Needs SUSFS_ENABLE=true. Kernel di-upgrade ke SUSFS v2.4.0 oleh action patch-priority-uid-filter.
 
   AK3_SOURCE : "https://github.com/osm0sis/AnyKernel3.git"
   AK3_BRANCH : "master"
@@ -77,9 +76,12 @@ env:
 
   HOOK_METHOD: "syscall" # Manual hook method ->  syscall.
 
-  KPM_ENABLE: "true" # Anyone devices.
-  KPM_INLINE: "false" # Only use it for SukiSU-Ultra.
-  KPM_KPATCH_NEXT: "false" # If u want hook KPatch-Next in build step.
+  # KPM di BakaSU: BUKAN inject KPM ke kernel. Dengan KPM_INLINE & KPM_KPATCH_NEXT = false,
+  # KPM_ENABLE "true" hanya menyalakan CONFIG_KALLSYMS + CONFIG_KALLSYMS_ALL (syarat KPatch-Next).
+  # Modul KPM dipasang lewat modul KPatch-Next di HP. Jangan diubah ke false kalau masih mau pakai KPatch-Next.
+  KPM_ENABLE: "true" # true = aktifkan KALLSYMS_ALL untuk KPatch-Next.
+  KPM_INLINE: "false" # Hanya untuk SukiSU-Ultra. Biarkan false di BakaSU.
+  KPM_KPATCH_NEXT: "false" # Biarkan false (true = tool KPatch-Next ikut diunduh di step build).
   KPM_PATCH_SOURCE: "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU_patch/refs/heads/main/kpm/patch_linux" # If u want to use KPM Inline,so you need set patch exec file source -> raw.githubusercontent.com/Test/Test/patch .
 
   BASEBAND_GUARD_ENABLE: "true" #if u want prevent unauthorized writes to critical partitions/device nodes.
@@ -96,11 +98,11 @@ env:
 
   FREE_MORE_SPACE: "false" # if u want get more space, enabled it.
 
-  SKIP_CLEAN_HOOK: "true" # Jangan hapus hook SUSFS/KSU bawaan source (wajib true untuk branch android16-susfs-2.3.0). Butuh edit build-ready/action.yml.
+  SKIP_CLEAN_HOOK: "true" # Jangan hapus hook SUSFS/KSU bawaan source (wajib true karena source kernel sudah membawa SUSFS, branch android16-cip136). Butuh edit build-ready/action.yml.
 
 jobs:
   build-kernel:
-    name: Xiaomi Redmi 9T (AOSP Based A17) (Kernel 4.19)
+    name: Redmi 9T (AOSP A17) (Kernel 4.19) BakaSU
     runs-on: ubuntu-24.04 # u can changed to ubuntu 22.04, and need container set ubuntu-24.04
     container: ubuntu:focal # if u need use arch linux -> archlinux/archlinux:latest or ubuntu 20.04 -> ubuntu:focal
     env:
