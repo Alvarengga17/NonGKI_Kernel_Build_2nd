@@ -1,11 +1,12 @@
-# Eksperimen: KernelSU dari manipvlator/KernelSU cabang main (fork backslashxx, 10 manager native + SUSFS bawaan main).
+# Redmi 9T (AOSP A17, kernel 4.19): KernelSU dari MasMasBertelur/KernelSU cabang main
+# (fork backslashxx, 10 manager native + SUSFS bawaan main).
 # Salinan build-redmi-9t-aosp-a17-xxksu.yml dengan perbedaan:
 #   - KERNELSU_SOURCE/BRANCH -> MasMasBertelur/KernelSU @ main
 #   - TIDAK ada patch-xxksu-multimanager / KSUN_BUMP_VERSION (main sudah multi-manager sendiri, driver tidak ditambal)
-#   - Sisi kernel tetap: SUSFS core v2.4.0, de-inline hook BakaSU, hook branchlink + KALLSYMS (ABI downstream sama dengan xx)
+#   - Sisi kernel tetap: SUSFS core v2.4.0, de-inline hook BakaSU, hook branchlink + KALLSYMS
 # Hanya SATU manager aktif pada satu waktu (yang pertama terdeteksi oleh kernel).
 
-name: Build Redmi 9T (AOSP A17) (Kernel 4.19) - xxKSU 10 Manager + SUSFS (experimental)
+name: Build Redmi 9T (AOSP A17) (Kernel 4.19) - MasMasBertelur KernelSU 10 Manager + SUSFS (experimental)
 
 on:
   workflow_call:
@@ -36,17 +37,19 @@ env:
   DEFCONFIG_ORIGIN_IMAGE: ""
   DEFCONFIG_FROM_BOOT: false
 
-  # xxKSU (backslashxx) + jembatan SUSFS dari midori01. Memakai jalur manual, BUKAN auto-fork,
+  # KernelSU 10 manager dari MasMasBertelur (fork backslashxx, SUSFS bawaan main). Jalur manual, BUKAN auto-fork,
   # supaya workflow BakaSU tidak tersentuh. Nanti boleh diganti fork milikmu sendiri.
+  # KERNELSU_AUTO_FORK sengaja tetap "xxksu" (nama ini hanya label internal action build-ready, bukan sumber kode).
+  # Efeknya: CONFIG_KSU_KPROBES_KSUD=n diset di defconfig. Jangan diganti.
   KERNELSU_SOURCE : "https://github.com/MasMasBertelur/KernelSU"
   KERNELSU_BRANCH : "main"
 
   KERNELSU_AUTO_GET : "false"
   KERNELSU_AUTO_FORK : "xxksu"
-  # Cara xxKSU memasang hook ke kernel (pilih salah satu):
-  #   branchlink    : CONFIG_KSU_HACK_ARM64_BRANCH_LINK (direkomendasikan xxKSU untuk 4.19+, butuh KALLSYMS)
+  # Cara driver KernelSU memasang hook ke kernel (pilih salah satu):
+  #   branchlink    : CONFIG_KSU_HACK_ARM64_BRANCH_LINK (disarankan untuk 4.4+, butuh KALLSYMS)
   #   syscalltable  : CONFIG_KSU_TAMPER_SYSCALL_TABLE   (cadangan kalau branchlink bootloop/tidak jalan)
-  XXKSU_HOOK_MODE : "branchlink"
+  KSU_HOOK_MODE : "branchlink"
 
   SUSFS_ENABLE : true
   SUSFS_FIXED : false
@@ -60,7 +63,7 @@ env:
   NEED_DTBO : false
   NEED_SAFE_DTBO : false
 
-  ROM_TEXT : "aosp_a17_4.19_xxksu_10manager"
+  ROM_TEXT : "aosp_a17_4.19_masmas_10manager"
 
   # Other env
   PYTHON_VERSION: "3" # Only 2(Ubuntu 22.04 and Ubuntu 20.04) or 3(Any OS Versions).
@@ -84,7 +87,7 @@ env:
 
   HOOK_METHOD: "syscall" # Manual hook method ->  syscall.
 
-  KPM_ENABLE: "false" # KPM hanya untuk SukiSU. Dimatikan; KALLSYMS diaktifkan di step xxKSU di bawah.
+  KPM_ENABLE: "false" # KPM hanya untuk SukiSU. Dimatikan; KALLSYMS diaktifkan di step hook di bawah.
   KPM_INLINE: "false" # Only use it for SukiSU-Ultra.
   KPM_KPATCH_NEXT: "false" # If u want hook KPatch-Next in build step.
   KPM_PATCH_SOURCE: "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU_patch/refs/heads/main/kpm/patch_linux" # If u want to use KPM Inline,so you need set patch exec file source -> raw.githubusercontent.com/Test/Test/patch .
@@ -107,7 +110,7 @@ env:
 
 jobs:
   build-kernel:
-    name: Redmi 9T (AOSP A17) (Kernel 4.19) xxKSU 10 Manager
+    name: Redmi 9T (AOSP A17) (Kernel 4.19) MasMasBertelur KernelSU 10 Manager
     runs-on: ubuntu-24.04 # u can changed to ubuntu 22.04, and need container set ubuntu-24.04
     container: ubuntu:focal # if u need use arch linux -> archlinux/archlinux:latest or ubuntu 20.04 -> ubuntu:focal
     env:
@@ -148,35 +151,32 @@ jobs:
       - name: 🩹 Fix SUSFS sus_path flag
         uses: ./.github/workflows/fix-susfs-sus-path-flag
 
-      # Buang hook inline bergaya BakaSU; xxKSU memasang hook-nya sendiri
+      # Buang hook inline bergaya BakaSU; driver KernelSU memasang hook-nya sendiri
       - name: ✂️ De-inline KernelSU hooks
         uses: ./.github/workflows/patch-xxksu-deinline
 
-      - name: 🪝 Set xxKSU hook method + KALLSYMS
+      - name: 🪝 Set KernelSU hook method + KALLSYMS
         shell: bash
         run: |
           cd $GITHUB_WORKSPACE/device_kernel
           DEFCONFIG="arch/${{ env.KERNEL_ARCH }}/configs/${{ env.DEFCONFIG_NAME }}"
           sed -i '/^CONFIG_KSU_HACK_ARM64_BRANCH_LINK=/d;/^CONFIG_KSU_TAMPER_SYSCALL_TABLE=/d;/^CONFIG_KALLSYMS=/d' "$DEFCONFIG"
           echo "CONFIG_KALLSYMS=y" >> "$DEFCONFIG"
-          if [[ "${{ env.XXKSU_HOOK_MODE }}" == "syscalltable" ]]; then
+          if [[ "${{ env.KSU_HOOK_MODE }}" == "syscalltable" ]]; then
             echo "CONFIG_KSU_TAMPER_SYSCALL_TABLE=y" >> "$DEFCONFIG"
-          elif [[ "${{ env.XXKSU_HOOK_MODE }}" == "branchlink" ]]; then
+          elif [[ "${{ env.KSU_HOOK_MODE }}" == "branchlink" ]]; then
             echo "CONFIG_KSU_HACK_ARM64_BRANCH_LINK=y" >> "$DEFCONFIG"
           else
-            echo "[-] XXKSU_HOOK_MODE must be branchlink or syscalltable"; exit 1
+            echo "[-] KSU_HOOK_MODE must be branchlink or syscalltable"; exit 1
           fi
           grep -qE '^CONFIG_KSU_SUSFS_SUS_MAP=y' "$DEFCONFIG" || echo "CONFIG_KSU_SUSFS_SUS_MAP=y" >> "$DEFCONFIG"
-          echo "[+] xxKSU hook mode: ${{ env.XXKSU_HOOK_MODE }}"
+          echo "[+] KernelSU hook mode: ${{ env.KSU_HOOK_MODE }}"
           grep -nE "CONFIG_KSU|CONFIG_KALLSYMS|THREAD_INFO_IN_TASK" "$DEFCONFIG"
 
-      # KernelSU `xx` (midori01) sering di-force-push.
-      #  - Commit 46aa28b5e membuat ksu.o gagal dengan "-Werror,-Wstrict-prototypes".
-      #  - Commit c1671c764 (build #8) membuat ksu.o gagal dengan "-Werror,-Wincompatible-pointer-types-discards-qualifiers"
-      #    (const dibuang di selinux_hide / lsm_hooks_list / branch_link_hook_arm64). Kernel 4.19 punya
-      #    -Werror=incompatible-pointer-types secara spesifik, jadi -Wno-error biasa TIDAK cukup; harus dibatalkan per-grup.
-      # Semua file itu di-include dari ksu.c, jadi CFLAGS_ksu.o sudah menutupinya. Flag ditambahkan TANPA cc-option (langsung),
-      # di akhir Makefile (tempat yang memang disiapkan untuk append); CFLAGS_ksu.o dibaca terakhir, jadi menang atas KBUILD_CFLAGS.
+      # Kernel 4.19 menjadikan beberapa warning sebagai error (-Wstrict-prototypes, -Wincompatible-pointer-types[-discards-qualifiers]).
+      # Semua kode KernelSU di-include dari ksu.c, jadi cukup CFLAGS_ksu.o. Flag ditulis langsung (tanpa cc-option)
+      # di akhir kernel/Makefile; CFLAGS_ksu.o dibaca terakhir sehingga menang atas KBUILD_CFLAGS.
+      # -Wno-error biasa tidak cukup untuk incompatible-pointer-types, jadi dibatalkan per-grup.
       - name: 🩹 Relax warnings for KernelSU ksu.o
         shell: bash
         run: |
