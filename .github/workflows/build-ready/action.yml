@@ -172,9 +172,9 @@ runs:
                 KERNELSU_AUTHOR="${{ env.BAKASU_OWNER }}"
                 [[ -z "$KERNELSU_AUTHOR" ]] && KERNELSU_AUTHOR="Baka-SU"
                 KERNELSU_NAME="BakaSU"
-                # Cabang BakaSU: isi env BAKASU_BRANCH (sync-up, main, atau cabang milik fork kamu). Kosong = sync-up.
+                # Cabang BakaSU: isi env BAKASU_BRANCH (main, atau cabang milik fork kamu). Kosong = main.
                 KERNELSU_BRANCH="${{ env.BAKASU_BRANCH }}"
-                [[ -z "$KERNELSU_BRANCH" ]] && KERNELSU_BRANCH="sync-up"
+                [[ -z "$KERNELSU_BRANCH" ]] && KERNELSU_BRANCH="main"
                 KERNELSU_ORIGIN_BRANCH="$KERNELSU_BRANCH"
                 # Cabang harus ada di repo itu. Tanpa cek ini setup.sh diam-diam memakai cabang bawaan repo.
                 if ! git ls-remote --exit-code --heads "https://github.com/${KERNELSU_AUTHOR}/${KERNELSU_NAME}.git" "refs/heads/${KERNELSU_BRANCH}" > /dev/null 2>&1; then
@@ -284,14 +284,14 @@ runs:
           fi
           echo "KERNELSU_METHOD=${{ env.KERNELSU_METHOD }}" >> $GITHUB_ENV
 
-      - name: Fix BakaSU sync-up compat (old kernel)
+      - name: Fix BakaSU compat (old kernel)
         if: env.KERNELSU_AUTO_GET == 'true' && env.KERNELSU_AUTO_FORK == 'bakasu'
         shell: bash
         run: |
           cd $GITHUB_WORKSPACE/device_kernel
 
           # Di kernel 4.19 set_fixmap_offset() mengembalikan unsigned long,
-          # sedangkan sync-up menganggapnya void * -> error -Wint-conversion.
+          # sedangkan BakaSU menganggapnya void * -> error -Wint-conversion.
           # Cast eksplisit aman untuk kernel lama maupun baru (idempotent).
           PM_FILE="drivers/kernelsu/hook/arm64/patch_memory.c"
           if [[ -f "$PM_FILE" ]]; then
