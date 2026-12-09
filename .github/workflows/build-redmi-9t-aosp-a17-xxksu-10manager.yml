@@ -1,6 +1,6 @@
 # Eksperimen: KernelSU dari manipvlator/KernelSU cabang main (fork backslashxx, 10 manager native + SUSFS bawaan main).
 # Salinan build-redmi-9t-aosp-a17-xxksu.yml dengan perbedaan:
-#   - KERNELSU_SOURCE/BRANCH -> manipvlator/KernelSU @ main
+#   - KERNELSU_SOURCE/BRANCH -> MasMasBertelur/KernelSU @ main
 #   - TIDAK ada patch-xxksu-multimanager / KSUN_BUMP_VERSION (main sudah multi-manager sendiri, driver tidak ditambal)
 #   - Sisi kernel tetap: SUSFS core v2.4.0, de-inline hook BakaSU, hook branchlink + KALLSYMS (ABI downstream sama dengan xx)
 # Hanya SATU manager aktif pada satu waktu (yang pertama terdeteksi oleh kernel).
@@ -38,7 +38,7 @@ env:
 
   # xxKSU (backslashxx) + jembatan SUSFS dari midori01. Memakai jalur manual, BUKAN auto-fork,
   # supaya workflow BakaSU tidak tersentuh. Nanti boleh diganti fork milikmu sendiri.
-  KERNELSU_SOURCE : "https://github.com/manipvlator/KernelSU"
+  KERNELSU_SOURCE : "https://github.com/MasMasBertelur/KernelSU"
   KERNELSU_BRANCH : "main"
 
   KERNELSU_AUTO_GET : "false"
