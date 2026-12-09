@@ -1,4 +1,4 @@
-name: Build Redmi 9T (AOSP A17) (Kernel 4.19) - xxKSU + SUSFS (experimental)
+name: Build Redmi 9T (AOSP A17) (Kernel 4.19) - xxKSU (midori01) + SUSFS
 
 on:
   workflow_call:
@@ -29,20 +29,20 @@ env:
   DEFCONFIG_ORIGIN_IMAGE: ""
   DEFCONFIG_FROM_BOOT: false
 
-  # xxKSU (backslashxx) + jembatan SUSFS dari midori01. Memakai jalur manual, BUKAN auto-fork,
+  # xxKSU dari midori01/KernelSU cabang xx (fork backslashxx, sudah membawa SUSFS). Jalur manual, BUKAN auto-fork,
   # supaya workflow BakaSU tidak tersentuh. Nanti boleh diganti fork milikmu sendiri.
   KERNELSU_SOURCE : "https://github.com/midori01/KernelSU"
   KERNELSU_BRANCH : "xx"
 
   KERNELSU_AUTO_GET : "false"
   KERNELSU_AUTO_FORK : "xxksu"
-  # Cara xxKSU memasang hook ke kernel (pilih salah satu):
-  #   branchlink    : CONFIG_KSU_HACK_ARM64_BRANCH_LINK (direkomendasikan xxKSU untuk 4.19+, butuh KALLSYMS)
+  # Cara driver memasang hook ke kernel (pilih salah satu):
+  #   branchlink    : CONFIG_KSU_HACK_ARM64_BRANCH_LINK (disarankan untuk 4.4+, butuh KALLSYMS)
   #   syscalltable  : CONFIG_KSU_TAMPER_SYSCALL_TABLE   (cadangan kalau branchlink bootloop/tidak jalan)
   XXKSU_HOOK_MODE : "branchlink"
 
   # KernelSU-Next (KSUN) manager support, ditambahkan di atas xx midori01 tanpa mengubah xxKSU/KowSU/MidoriSU.
-  #   "false" : KSU_VERSION tetap bawaan xx (32733). Driver 3 manager lain 100% seperti buatan midori01. (coba ini dulu)
+  #   "false" : KSU_VERSION tetap bawaan xx. Driver 3 manager lain 100% seperti buatan midori01. (sudah terbukti cukup)
   #   "true"  : naikkan jadi 33554 / v3.4.2 seperti fork ShockWave. Pakai HANYA kalau KSUN masih ditolak walau
   #             dmesg menunjukkan "is_manager: 1". Berlaku untuk SEMUA manager.
   KSUN_BUMP_VERSION : "false"
@@ -106,7 +106,7 @@ env:
 
 jobs:
   build-kernel:
-    name: Redmi 9T (AOSP A17) (Kernel 4.19) xxKSU
+    name: Redmi 9T (AOSP A17) (Kernel 4.19) xxKSU (midori01)
     runs-on: ubuntu-24.04 # u can changed to ubuntu 22.04, and need container set ubuntu-24.04
     container: ubuntu:focal # if u need use arch linux -> archlinux/archlinux:latest or ubuntu 20.04 -> ubuntu:focal
     env:
@@ -174,13 +174,12 @@ jobs:
           echo "[+] xxKSU hook mode: ${{ env.XXKSU_HOOK_MODE }}"
           grep -nE "CONFIG_KSU|CONFIG_KALLSYMS|THREAD_INFO_IN_TASK" "$DEFCONFIG"
 
-      # KernelSU `xx` (midori01) sering di-force-push.
-      #  - Commit 46aa28b5e membuat ksu.o gagal dengan "-Werror,-Wstrict-prototypes".
-      #  - Commit c1671c764 (build #8) membuat ksu.o gagal dengan "-Werror,-Wincompatible-pointer-types-discards-qualifiers"
-      #    (const dibuang di selinux_hide / lsm_hooks_list / branch_link_hook_arm64). Kernel 4.19 punya
-      #    -Werror=incompatible-pointer-types secara spesifik, jadi -Wno-error biasa TIDAK cukup; harus dibatalkan per-grup.
+      # KernelSU `xx` (midori01) sering di-force-push, dan commit barunya kadang membuat ksu.o gagal di kernel 4.19:
+      #  "-Werror,-Wstrict-prototypes" dan "-Werror,-Wincompatible-pointer-types-discards-qualifiers"
+      #  (const dibuang di selinux_hide / lsm_hooks_list / branch_link_hook_arm64). Kernel 4.19 punya
+      #  -Werror=incompatible-pointer-types secara spesifik, jadi -Wno-error biasa TIDAK cukup; harus dibatalkan per-grup.
       # Semua file itu di-include dari ksu.c, jadi CFLAGS_ksu.o sudah menutupinya. Flag ditambahkan TANPA cc-option (langsung),
-      # di akhir Makefile (tempat yang memang disiapkan untuk append); CFLAGS_ksu.o dibaca terakhir, jadi menang atas KBUILD_CFLAGS.
+      # di akhir Makefile; CFLAGS_ksu.o dibaca terakhir, jadi menang atas KBUILD_CFLAGS.
       - name: 🩹 Relax warnings for KernelSU ksu.o
         shell: bash
         run: |
