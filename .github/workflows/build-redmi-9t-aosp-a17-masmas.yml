@@ -1,12 +1,15 @@
 # Redmi 9T (AOSP A17, kernel 4.19): KernelSU dari MasMasBertelur/KernelSU cabang main
-# (fork backslashxx, 10 manager native + SUSFS bawaan main).
+# (fork backslashxx, multi-manager native + SUSFS bawaan main).
+# Manager yang didukung ikut daftar di repo MasMasBertelur (README per 9 Des 2026):
+#   KSU Official, KernelSU-Next, xxKSU, BakaSU, FinaSU, SukiSU. Daftar ini bisa berubah mengikuti upstream.
+#   (KowSU, MamboSU, MidoriSU, KazeSU sudah tidak ada di kernel ini; untuk MidoriSU pakai workflow xxksu.)
 # Salinan build-redmi-9t-aosp-a17-xxksu.yml dengan perbedaan:
 #   - KERNELSU_SOURCE/BRANCH -> MasMasBertelur/KernelSU @ main
 #   - TIDAK ada patch-xxksu-multimanager / KSUN_BUMP_VERSION (main sudah multi-manager sendiri, driver tidak ditambal)
 #   - Sisi kernel tetap: SUSFS core v2.4.0, de-inline hook BakaSU, hook branchlink + KALLSYMS
 # Hanya SATU manager aktif pada satu waktu (yang pertama terdeteksi oleh kernel).
 
-name: Build Redmi 9T (AOSP A17) (Kernel 4.19) - MasMasBertelur KernelSU 10 Manager + SUSFS (experimental)
+name: Build Redmi 9T (AOSP A17) (Kernel 4.19) - MasMasBertelur KernelSU + SUSFS (experimental)
 
 on:
   workflow_call:
@@ -37,7 +40,7 @@ env:
   DEFCONFIG_ORIGIN_IMAGE: ""
   DEFCONFIG_FROM_BOOT: false
 
-  # KernelSU 10 manager dari MasMasBertelur (fork backslashxx, SUSFS bawaan main). Jalur manual, BUKAN auto-fork,
+  # KernelSU multi-manager dari MasMasBertelur (fork backslashxx, SUSFS bawaan main). Jalur manual, BUKAN auto-fork,
   # supaya workflow BakaSU tidak tersentuh. Nanti boleh diganti fork milikmu sendiri.
   # KERNELSU_AUTO_FORK sengaja tetap "xxksu" (nama ini hanya label internal action build-ready, bukan sumber kode).
   # Efeknya: CONFIG_KSU_KPROBES_KSUD=n diset di defconfig. Jangan diganti.
@@ -63,7 +66,7 @@ env:
   NEED_DTBO : false
   NEED_SAFE_DTBO : false
 
-  ROM_TEXT : "aosp_a17_4.19_masmas_10manager"
+  ROM_TEXT : "aosp_a17_4.19_masmas"
 
   # Other env
   PYTHON_VERSION: "3" # Only 2(Ubuntu 22.04 and Ubuntu 20.04) or 3(Any OS Versions).
@@ -110,7 +113,7 @@ env:
 
 jobs:
   build-kernel:
-    name: Redmi 9T (AOSP A17) (Kernel 4.19) MasMasBertelur KernelSU 10 Manager
+    name: Redmi 9T (AOSP A17) (Kernel 4.19) MasMasBertelur KernelSU
     runs-on: ubuntu-24.04 # u can changed to ubuntu 22.04, and need container set ubuntu-24.04
     container: ubuntu:focal # if u need use arch linux -> archlinux/archlinux:latest or ubuntu 20.04 -> ubuntu:focal
     env:
