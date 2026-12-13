@@ -1,4 +1,4 @@
-name: 'Patch SUSFS v2.4.0 (newest sync, 9 Dec 2026) + PRIORITY_UID_FILTER (kernel side + BakaSU side).'
+name: 'Patch SUSFS v2.4.0 (newest sync, 12 Dec 2026) + PRIORITY_UID_FILTER (kernel side + BakaSU side).'
 # Drop-in replacement for .github/workflows/patch-priority-uid-filter/action.yml
 # Self-contained: this single file carries the v2.3.0 -> v2.4.0 kernel delta, the v2.4.0 -> newest-sync delta (susfs_patch_to_4.19.patch, latest update: sus_path test_bit back on i_state) and the BakaSU patcher (gzip+base64, sha256-verified).
 # Place it AFTER patch-susfs / patch-nomount / patch-baseband-guard (same position as before).
@@ -713,6 +713,70 @@ runs:
           xk9IgcWwJD+z84qB/Yf3v/79538kv+BGOfIkf79Nfvr5x3fW5+2//vf79ze3v58w6DcsS0XTeqjF
           sE6gFNqmZRdoG1kdNIMMz/e3728+fXyXfHj32w8fPlltPtRLT1NMT/8fndv11xlCAAA=
           B64_H
+          base64 -d <<'B64_I' | gzip -dc > "$ACTION_DIR/susfs-v240h-to-v240i.patch"
+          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
+          B64_I
           echo "b6e22a0dd9130e17a5eb1f33057af0097d8370c2afee391c0a93287ec4119d13  $ACTION_DIR/susfs-v230-to-v240.patch" | sha256sum -c -
           echo "d2287a0cf7082d1f156677e5d4e3e3fc1365cb9b0cba07fdb2075edd1c35f2ca  $ACTION_DIR/susfs-v230prio-to-v240.patch" | sha256sum -c -
           echo "54f3d4f0ce4d06a6456ea6ab39e5e47d862355b1b2cf3d5ee0bb6c4bbab990cc  $ACTION_DIR/patch_bakasu.py" | sha256sum -c -
@@ -721,6 +785,7 @@ runs:
           echo "83c62f42f61c2687edf3bf0dd7562b47728da925206eccb3379f2f70cfad422d  $ACTION_DIR/susfs-v240d-to-v240e.patch" | sha256sum -c -
           echo "b7e36fd6e4bbd3bf67c8cd58ba40ff885da32ef206080942bdc972c60c0eb45a  $ACTION_DIR/susfs-v240e-to-v240f.patch" | sha256sum -c -
           echo "97f6181a6272c0e13cddc71fec7527d33f389bd6d176ded720cfb5697e0c5258  $ACTION_DIR/susfs-v240f-to-v240g.patch" | sha256sum -c -
+          echo "5d31c6bcb827c2626c6eac0d3b0d7fec54c3d9ba9278e0c188447b699813bf68  $ACTION_DIR/susfs-v240h-to-v240i.patch" | sha256sum -c -
           echo "3665fd4c8d40804c5039359512ce708b2f09d231e4f7078be66af7a99fa9dad9  $ACTION_DIR/susfs-v240g-to-v240h.patch" | sha256sum -c -
           echo "::endgroup::"
           cd "$GITHUB_WORKSPACE/device_kernel"
@@ -886,6 +951,23 @@ runs:
 
           echo "::group::[+] BakaSU side (Kconfig / supercall / throne tracker)"
           python3 -I "$ACTION_DIR/patch_bakasu.py" "$GITHUB_WORKSPACE/device_kernel/drivers/kernelsu"
+          # Sync with JackA1ltman's 12 Dec 2026 commit of susfs_patch_to_4.19.patch (2157537):
+          #  - sus_kstat / open_redirect: match target_ino as well as the device (no false match on a colliding hash bucket).
+          #  - open_redirect: rework of the re-walk in namei.c, safer readlink length, atomic_open filesystems rejected.
+          #  - sdcard monitor: clean up properly on failure. Build fixes (__maybe_unused, #if guards).
+          # Marker = "atomic_open fs is not supported" in susfs.c. Must run after the 4 Dec sync (state v240g).
+          if grep -qF "atomic_open fs is not supported" fs/susfs.c; then
+            echo "[+] Kernel already has the 12 Dec 2026 SUSFS sync, skipped."
+          else
+            I_PATCH="$ACTION_DIR/susfs-v240h-to-v240i.patch"
+            if ! patch -p1 -F0 --dry-run < "$I_PATCH"; then
+              fail "12 Dec 2026 SUSFS sync patch does not apply cleanly (kernel is not in the expected state). Nothing was modified by this step."
+            fi
+            patch -p1 -F0 --no-backup-if-mismatch < "$I_PATCH"
+            echo "[+] Synced with the 12 Dec 2026 susfs_patch_to_4.19.patch (sus_kstat + open_redirect fixes)."
+            echo "15049b418a7138b526b5349dedf22ac0464434619317ee2ce42d9a03c9ee7e66  fs/susfs.c" | sha256sum -c -
+          fi
+
           echo "::endgroup::"
 
           echo "::group::[+] defconfig"
@@ -932,6 +1014,10 @@ runs:
           chk fs/susfs.c "new_entry->type_value = type_value;"
           chk fs/susfs.c "if (tmp_entry->type_value == type_value) {"
           chk fs/susfs.c "DEFINE_HASHTABLE(SUS_AVD_ALLOWED_HLIST, 16);"
+          chk fs/susfs.c "atomic_open fs is not supported"
+          chk fs/susfs.c "entry->target_ino == target_ino &&"
+          chk fs/namei.c "susfs_redirect_filename"
+          chk fs/proc/base.c "tmp, PAGE_SIZE)) {"
           chk scripts/link-vmlinux.sh "--ksu-susfs-symbol-hide"
           chk scripts/kallsyms.c "ksu_susfs_symbol_hide"
           chk kernel/kallsyms.c "susfs_starts_with(iter->name, \"ksu_\")"
