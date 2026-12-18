@@ -174,6 +174,32 @@ jobs:
           echo "[+] xxKSU hook mode: ${{ env.XXKSU_HOOK_MODE }}"
           grep -nE "CONFIG_KSU|CONFIG_KALLSYMS|THREAD_INFO_IN_TASK" "$DEFCONFIG"
 
+      # Agar rkpvb.ko (RKP-Mfr-Auto-Match, objek kernel boot-state) bisa dimuat di kernel 4.19 ini. Dua penghalang di source:
+      #  1. kernel/module.c memaksa MODULE_INIT_IGNORE_MODVERSIONS ("//FIXME") sehingga __versions dianggap tidak ada,
+      #     sedangkan CONFIG_MODULE_FORCE_LOAD mati: load_module() menolak SEMUA modul diam-diam (ENOEXEC, tanpa log).
+      #  2. task_work_add() tidak di-export di 4.19, padahal rkpvb.ko memakainya ("Unknown symbol" kalau tidak ada).
+      # Idempotent. Hanya mengubah cara kernel memuat modul .ko; tidak menyentuh KernelSU/SUSFS.
+      - name: 🔌 Allow loadable kernel object (rkpvb.ko)
+        shell: bash
+        run: |
+          cd $GITHUB_WORKSPACE/device_kernel
+          M=kernel/module.c
+          if grep -qE '^[[:space:]]*flags \|= MODULE_INIT_IGNORE_MODVERSIONS;' "$M"; then
+            sed -i '/^[[:space:]]*flags |= MODULE_INIT_IGNORE_MODVERSIONS;/d' "$M"
+            echo "[+] module.c: IGNORE_MODVERSIONS yang dipaksa dihapus"
+          else
+            echo "[i] module.c: tidak ada IGNORE_MODVERSIONS paksa (dilewati)"
+          fi
+          T=kernel/task_work.c
+          if grep -qE 'EXPORT_SYMBOL(_GPL)?\(task_work_add\)' "$T"; then
+            echo "[i] task_work_add sudah di-export (dilewati)"
+          else
+            printf '\n#include <linux/export.h>\nEXPORT_SYMBOL_GPL(task_work_add);\n' >> "$T"
+            echo "[+] task_work.c: task_work_add di-export"
+          fi
+          grep -n "MODULE_INIT_IGNORE" "$M" || true
+          tail -n 4 "$T"
+
       # KernelSU `xx` (midori01) sering di-force-push, dan commit barunya kadang membuat ksu.o gagal di kernel 4.19:
       #  "-Werror,-Wstrict-prototypes" dan "-Werror,-Wincompatible-pointer-types-discards-qualifiers"
       #  (const dibuang di selinux_hide / lsm_hooks_list / branch_link_hook_arm64). Kernel 4.19 punya
