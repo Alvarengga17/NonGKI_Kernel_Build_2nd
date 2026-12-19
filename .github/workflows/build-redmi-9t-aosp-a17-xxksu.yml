@@ -174,21 +174,24 @@ jobs:
           echo "[+] xxKSU hook mode: ${{ env.XXKSU_HOOK_MODE }}"
           grep -nE "CONFIG_KSU|CONFIG_KALLSYMS|THREAD_INFO_IN_TASK" "$DEFCONFIG"
 
-      # Agar rkpvb.ko (RKP-Mfr-Auto-Match, objek kernel boot-state) bisa dimuat di kernel 4.19 ini. Dua penghalang di source:
-      #  1. kernel/module.c memaksa MODULE_INIT_IGNORE_MODVERSIONS ("//FIXME") sehingga __versions dianggap tidak ada,
-      #     sedangkan CONFIG_MODULE_FORCE_LOAD mati: load_module() menolak SEMUA modul diam-diam (ENOEXEC, tanpa log).
-      #  2. task_work_add() tidak di-export di 4.19, padahal rkpvb.ko memakainya ("Unknown symbol" kalau tidak ada).
+      # Agar rkpvb.ko (RKP-Mfr-Auto-Match, objek kernel boot-state) bisa dimuat di kernel 4.19 ini. Penghalang di source:
+      #  kernel/module.c (load_module) memaksa DUA flag ("//FIXME"): MODULE_INIT_IGNORE_MODVERSIONS dan
+      #  MODULE_INIT_IGNORE_VERMAGIC. Dengan CONFIG_MODULE_FORCE_LOAD mati, keduanya membuat kernel menolak SEMUA modul
+      #  diam-diam (ENOEXEC "Exec format error", tanpa baris di dmesg). Tanpa flag itu, __versions dibaca normal dan
+      #  pesan "version magic ... should be ..." muncul, yang dipakai lkmloader untuk menyesuaikan vermagic lalu mencoba lagi.
+      #  Tambahan: task_work_add() tidak di-export di 4.19. lkmloader biasanya menyelesaikannya lewat /proc/kallsyms;
+      #  export ini hanya cadangan agar jalur insmod biasa juga bisa.
       # Idempotent. Hanya mengubah cara kernel memuat modul .ko; tidak menyentuh KernelSU/SUSFS.
       - name: 🔌 Allow loadable kernel object (rkpvb.ko)
         shell: bash
         run: |
           cd $GITHUB_WORKSPACE/device_kernel
           M=kernel/module.c
-          if grep -qE '^[[:space:]]*flags \|= MODULE_INIT_IGNORE_MODVERSIONS;' "$M"; then
-            sed -i '/^[[:space:]]*flags |= MODULE_INIT_IGNORE_MODVERSIONS;/d' "$M"
-            echo "[+] module.c: IGNORE_MODVERSIONS yang dipaksa dihapus"
+          if grep -qE '^[[:space:]]*flags \|= MODULE_INIT_IGNORE_(MODVERSIONS|VERMAGIC);' "$M"; then
+            sed -i -E '/^[[:space:]]*flags \|= MODULE_INIT_IGNORE_(MODVERSIONS|VERMAGIC);/d' "$M"
+            echo "[+] module.c: flag IGNORE_MODVERSIONS / IGNORE_VERMAGIC yang dipaksa dihapus"
           else
-            echo "[i] module.c: tidak ada IGNORE_MODVERSIONS paksa (dilewati)"
+            echo "[i] module.c: tidak ada flag paksa (dilewati)"
           fi
           T=kernel/task_work.c
           if grep -qE 'EXPORT_SYMBOL(_GPL)?\(task_work_add\)' "$T"; then
@@ -197,8 +200,8 @@ jobs:
             printf '\n#include <linux/export.h>\nEXPORT_SYMBOL_GPL(task_work_add);\n' >> "$T"
             echo "[+] task_work.c: task_work_add di-export"
           fi
-          grep -n "MODULE_INIT_IGNORE" "$M" || true
-          tail -n 4 "$T"
+          grep -n "flags |= MODULE_INIT" "$M" || echo "[+] tidak ada lagi flag paksa di load_module"
+          tail -n 3 "$T"
 
       # KernelSU `xx` (midori01) sering di-force-push, dan commit barunya kadang membuat ksu.o gagal di kernel 4.19:
       #  "-Werror,-Wstrict-prototypes" dan "-Werror,-Wincompatible-pointer-types-discards-qualifiers"
