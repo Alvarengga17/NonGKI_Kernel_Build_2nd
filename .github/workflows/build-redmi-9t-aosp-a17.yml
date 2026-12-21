@@ -38,7 +38,7 @@ env:
   #   BakaSU resmi                   : OWNER "Baka-SU" (atau kosong) , BRANCH "main" (atau kosong)
   #   Fork kamu                      : OWNER "Alvarengga17" , BRANCH "main" (atau cabang milik fork)
   BAKASU_OWNER : "Baka-SU" # owner repo BakaSU. Kosong = Baka-SU (resmi).
-  BAKASU_BRANCH : "dev" # cabang BakaSU. Kosong = main.
+  BAKASU_BRANCH : "main" # cabang BakaSU. Kosong = main.
 
   SUSFS_ENABLE : true
   SUSFS_FIXED : false
