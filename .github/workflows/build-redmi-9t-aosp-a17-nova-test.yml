@@ -136,6 +136,18 @@ jobs:
           # Nomor versi = 30996 + jumlah commit main. Hentikan kalau hasilnya tidak wajar (manager akan menolak).
           (( $(git rev-list --count main) + 30996 >= 32513 )) || { echo "[-] nomor versi terlalu kecil"; exit 1; }
           echo "[+] SukiSU: $(git log -1 --format='%h %cs %s')"
+          # 25 Des 2026: ganti akhiran "@cabang" di Kernel full version (tadinya @mainline17). Hanya teks tampilan,
+          # bukan dari upstream (tambalan lokal). Marker cek: "label-lokal". Wajib sesudah checkout NOVA_COMMIT.
+          MK=""
+          for c in kernel/Makefile kernel/Kbuild; do
+            if [[ -f "$c" ]] && grep -q -- '-DKSU_VERSION_FULL=' "$c"; then MK="$c"; break; fi
+          done
+          [[ -n "$MK" ]] || { echo "[-] baris KSU_VERSION_FULL tidak ketemu"; exit 1; }
+          if ! grep -q 'label-lokal' "$MK"; then
+            L=$(grep -n -m1 -- '-DKSU_VERSION_FULL=' "$MK" | cut -d: -f1)
+            sed -i "$((L-1))a KSU_VERSION_FULL := \$(firstword \$(subst @, ,\$(KSU_VERSION_FULL)))@builtin\n# label-lokal" "$MK"
+          fi
+          grep -n -B2 -A1 'label-lokal' "$MK"
 
       - name: 🪝 Patch Kernel of SUSFS
         uses: ./.github/workflows/patch-susfs
@@ -154,6 +166,78 @@ jobs:
 
       - name: 🩹 Fix SUSFS sus_path flag
         uses: ./.github/workflows/fix-susfs-sus-path-flag
+
+      # 25 Des 2026: samarkan /sys/fs/selinux/status untuk app (Duck build 1221: "app_zygote seqno split",
+      # status.sequence=14 policyload=8 vs access seqno=1). Bukan dari upstream Jack (tambalan lokal); nilainya meniru
+      # selinux_hide xxKSU untuk kernel < 6.12 (sequence=0, policyload=0, enforcing=1). Hanya uid >= 10000 ber-seccomp;
+      # root/system tetap melihat halaman asli. Marker cek: "fake-status-lokal". Wajib sesudah SUSFS, sebelum build.
+      - name: 🎭 Samarkan selinux status
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/device_kernel"
+          python3 - <<'PY'
+          p = "security/selinux/selinuxfs.c"
+          s = open(p).read()
+          if "fake-status-lokal" in s:
+              raise SystemExit(0)
+
+          def ganti(lama, baru):
+              global s
+              if s.count(lama) != 1:
+                  raise SystemExit("[-] anchor tidak cocok: " + lama)
+              s = s.replace(lama, baru)
+
+          ganti("#include <linux/ctype.h>\n",
+                "#include <linux/ctype.h>\n#include <linux/cred.h>\n#include <linux/sched.h>\n#include <linux/seccomp.h>\n")
+
+          ganti("static int sel_open_handle_status(struct inode *inode, struct file *filp)\n",
+                """/* fake-status-lokal: halaman status tetap untuk proses app */
+          static DEFINE_MUTEX(sel_lokal_status_lock);
+          static struct page *sel_lokal_status_page;
+
+          static struct page *sel_lokal_status(struct page *asli)
+          {
+          \tstruct selinux_kernel_status *lama, *baru;
+          \tstruct page *page;
+
+          \tmutex_lock(&sel_lokal_status_lock);
+          \tif (!sel_lokal_status_page) {
+          \t\tpage = alloc_page(GFP_KERNEL | __GFP_ZERO);
+          \t\tif (page) {
+          \t\t\tlama = page_address(asli);
+          \t\t\tbaru = page_address(page);
+          \t\t\tbaru->version = lama->version;
+          \t\t\tbaru->sequence = 0;
+          \t\t\tbaru->enforcing = 1;
+          \t\t\tbaru->policyload = 0;
+          \t\t\tbaru->deny_unknown = lama->deny_unknown;
+          \t\t\tsel_lokal_status_page = page;
+          \t\t\tpr_info("SELinux: fake-status-lokal aktif\\n");
+          \t\t}
+          \t}
+          \tpage = sel_lokal_status_page;
+          \tmutex_unlock(&sel_lokal_status_lock);
+          \treturn page;
+          }
+
+          static int sel_open_handle_status(struct inode *inode, struct file *filp)
+          """)
+
+          ganti("\tfilp->private_data = status;\n",
+                """\tif (current_uid().val >= 10000 && current->seccomp.mode &&
+          \t    enforcing_enabled(fsi->state)) {
+          \t\tstruct page *palsu = sel_lokal_status(status);
+
+          \t\tif (palsu)
+          \t\t\tstatus = palsu;
+          \t}
+
+          \tfilp->private_data = status;
+          """)
+          open(p, "w").write(s)
+          PY
+          grep -n 'fake-status-lokal\|sel_lokal_status(status)' security/selinux/selinuxfs.c
 
       - name: 🪝 Set SukiSU config
         shell: bash
