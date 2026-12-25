@@ -138,16 +138,20 @@ jobs:
           echo "[+] SukiSU: $(git log -1 --format='%h %cs %s')"
           # 25 Des 2026: ganti akhiran "@cabang" di Kernel full version (tadinya @mainline17). Hanya teks tampilan,
           # bukan dari upstream (tambalan lokal). Marker cek: "label-lokal". Wajib sesudah checkout NOVA_COMMIT.
-          MK=""
-          for c in kernel/Makefile kernel/Kbuild; do
-            if [[ -f "$c" ]] && grep -q -- '-DKSU_VERSION_FULL=' "$c"; then MK="$c"; break; fi
-          done
-          [[ -n "$MK" ]] || { echo "[-] baris KSU_VERSION_FULL tidak ketemu"; exit 1; }
-          if ! grep -q 'label-lokal' "$MK"; then
-            L=$(grep -n -m1 -- '-DKSU_VERSION_FULL=' "$MK" | cut -d: -f1)
-            sed -i "$((L-1))a KSU_VERSION_FULL := \$(firstword \$(subst @, ,\$(KSU_VERSION_FULL)))@builtin\n# label-lokal" "$MK"
+          # Run #2 gagal karena susunan file Codeberg beda dari mirror: sekarang dicari di seluruh kernel/, dan kalau
+          # tidak ketemu build TETAP lanjut (lokasinya dicetak ke log).
+          MK="$( { grep -rlE --exclude='*.c' --exclude='*.h' -- '-DKSU_VERSION_FULL=' kernel || true; } | head -n1 )"
+          if [[ -n "$MK" ]]; then
+            if ! grep -q 'label-lokal' "$MK"; then
+              L=$(grep -n -m1 -- '-DKSU_VERSION_FULL=' "$MK" | cut -d: -f1)
+              sed -i "$((L-1))a KSU_VERSION_FULL := \$(firstword \$(subst @, ,\$(KSU_VERSION_FULL)))@builtin\n# label-lokal" "$MK"
+            fi
+            echo "[+] label diubah di $MK"
+            grep -n -B2 -A1 'label-lokal' "$MK"
+          else
+            echo "[!] baris -DKSU_VERSION_FULL tidak ketemu, label tidak diubah (build lanjut). Info:"
+            grep -rnE 'KSU_VERSION_FULL|abbrev-ref|REF_NAME' kernel | head -n 30 || true
           fi
-          grep -n -B2 -A1 'label-lokal' "$MK"
 
       - name: 🪝 Patch Kernel of SUSFS
         uses: ./.github/workflows/patch-susfs
