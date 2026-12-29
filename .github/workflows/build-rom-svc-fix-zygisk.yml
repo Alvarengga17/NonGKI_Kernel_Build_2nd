@@ -58,7 +58,7 @@ jobs:
               "enabled": True,
               "force_denylist_unmount": False,
               "hide_lineage_resources": True,
-              "hide_lineage_features": False,
+              "hide_lineage_features": True,
               "hide_lineage_broadcasts": True,
               "targets": t}, indent=2) + "\n")
           PY
