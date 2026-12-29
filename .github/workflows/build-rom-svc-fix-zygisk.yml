@@ -1,0 +1,107 @@
+name: Build rom_svc_fix Zygisk (Chunqiu 1,2,10)
+
+# 29 Des 2026. Sumber: 3515615107/Lineage_Hide "Lineage Hide 1.0" (bf54e0e), hanya kode Zygisk.
+# Diubah lokal: id/path modul = rom_svc_fix, log info dimatikan, tanpa action.sh / service.sh bawaan
+# (tidak ada scan file, tidak ada ubah properti). Aktif hanya di app target.
+# Tidak menyentuh kernel, KernelSU, SUSFS, atau workflow lain.
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "Package target, pisahkan koma"
+        default: "com.chunqiunativecheck"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: 3515615107/Lineage_Hide
+          fetch-depth: 0
+
+      - name: Siapkan source 1.0
+        env:
+          TARGETS: ${{ inputs.targets }}
+        run: |
+          set -euo pipefail
+          git checkout -q bf54e0e
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          cpp = pathlib.Path("module/src/main/cpp")
+
+          def sub(name, old, new):
+              p = cpp / name
+              s = p.read_text()
+              assert s.count(old) == 1, (name, old, s.count(old))
+              p.write_text(s.replace(old, new))
+
+          sub("config.cpp", "/data/adb/modules/lineage_hide/config.json",
+              "/data/adb/modules/rom_svc_fix/config.json")
+          sub("log.cpp", '"LineageHide"', '"rsf"')
+          sub("CMakeLists.txt", 'OUTPUT_NAME "lineage_hide"', 'OUTPUT_NAME "rsf"')
+          p = cpp / "log.cpp"
+          s, n = re.subn(r"(void\s+log_info\s*\([^)]*\)\s*\{)", r"\1\n    return;", p.read_text())
+          assert n == 1, ("log_info", n)
+          p.write_text(s)
+
+          t = [x.strip() for x in os.environ["TARGETS"].split(",") if x.strip()]
+          assert t and all(re.fullmatch(r"[A-Za-z0-9_.]+", x) for x in t), t
+          out = pathlib.Path("out/zip/zygisk")
+          out.mkdir(parents=True)
+          (out.parent / "config.json").write_text(json.dumps({
+              "enabled": True,
+              "force_denylist_unmount": False,
+              "hide_lineage_resources": True,
+              "hide_lineage_features": False,
+              "hide_lineage_broadcasts": True,
+              "targets": t}, indent=2) + "\n")
+          PY
+          cat > out/zip/module.prop <<'P'
+          id=rom_svc_fix
+          name=ROM Service Fix
+          version=0.1
+          versionCode=1
+          author=Alvarengga17 (kode Lineage Hide 1.0)
+          description=Sembunyikan resource, service, dan broadcast lineage hanya di app target
+          P
+          cat > out/zip/service.sh <<'S'
+          #!/system/bin/sh
+          MODDIR=${0%/*}
+          until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done
+          BIN=""
+          for f in /data/adb/ksu/bin/ksu_susfs /data/adb/modules/brene/ksu_susfs /data/adb/modules/brene/tools/ksu_susfs; do
+              [ -x "$f" ] && BIN="$f" && break
+          done
+          [ -z "$BIN" ] && BIN=$(find /data/adb -maxdepth 4 -type f -name 'ksu_susfs*' 2>/dev/null | head -n 1)
+          if [ -n "$BIN" ]; then
+              "$BIN" add_sus_map "$MODDIR/zygisk/arm64-v8a.so" > "$MODDIR/susmap.log" 2>&1
+              echo "bin=$BIN rc=$?" >> "$MODDIR/susmap.log"
+          else
+              echo "ksu_susfs tidak ditemukan" > "$MODDIR/susmap.log"
+          fi
+          S
+
+      - name: Build arm64
+        run: |
+          set -euo pipefail
+          NDK="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}"
+          cmake -S module/src/main/cpp -B build \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 \
+            -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_STANDARD=20
+          cmake --build build -j"$(nproc)"
+          cp build/librsf.so out/zip/zygisk/arm64-v8a.so
+          "$NDK"/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm -D out/zip/zygisk/arm64-v8a.so | grep zygisk_module_entry
+          cat out/zip/config.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rom_svc_fix_v0.1
+          path: out/zip/
