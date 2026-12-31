@@ -234,6 +234,36 @@ jobs:
             || { echo "[-] flag not present in Makefile (incompatible-pointer-types)"; exit 1; }
           echo "[+] ksu.o relaxed. Tail of $MK:"; tail -n 5 "$MK"
 
+      # Pengganti modul small_module v1.1c: aturan adbroot + fsck_untrusted ditanam di driver KSU.
+      #  Berhenti dengan error kalau anchor tidak ketemu (xx sering di-force-push).
+      - name: 🧷 Built-in small_module (adbroot + fsck_untrusted)
+        shell: bash
+        run: |
+          cd "$GITHUB_WORKSPACE/device_kernel/KernelSU/kernel"
+          python3 - <<'PY'
+          def patch(path, anchor, add):
+              s = open(path).read()
+              if add in s:
+                  print("[i] sudah terpasang:", path)
+                  return
+              if s.count(anchor) != 1:
+                  raise SystemExit(f"[-] anchor tidak unik/tidak ada di {path}: {s.count(anchor)}x")
+              open(path, "w").write(s.replace(anchor, anchor + add))
+              print("[+] dipatch:", path)
+
+          patch("selinux/rules.c",
+                '\tksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "getattr");\n',
+                '\n\t// small_module built-in\n'
+                '\tksu_type(db, "adbroot", "domain");\n'
+                '\tksu_allow(db, "fsck_untrusted", "fsck_untrusted", "capability", "sys_admin");\n')
+
+          patch("feature/selinux_hide.c",
+                '\t// ksu_add_shit_to_list(KSU_SEPOLICY_CMD_TYPE, string_array("adbroot"));\n',
+                '\tksu_add_shit_to_list(KSU_SEPOLICY_CMD_TYPE, string_array("adbroot"));\n'
+                '\tksu_add_shit_to_list(KSU_SEPOLICY_CMD_NORMAL_PERM, string_array("fsck_untrusted", "fsck_untrusted"));\n')
+          PY
+          grep -n 'adbroot\|fsck_untrusted' selinux/rules.c feature/selinux_hide.c
+
       - name: 🧹 Hide dirty tag (cosmetic)
         shell: bash
         run: |
